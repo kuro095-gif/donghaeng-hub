@@ -3,9 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>동행 투고 허브</title>
+<title>원고 검토본 확인 허브 | 전남광주교육 동행</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="전남광주교육 동행 창간호 투고 원고 검토본 확인 및 수정본 제출">
+<meta name="description" content="『전남광주교육 동행』 창간호 원고 검토본을 확인하고 최종 수정 원고를 제출하는 곳입니다.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="전남광주교육 동행">
+<meta property="og:title" content="원고 검토본 확인 허브 | 전남광주교육 동행">
+<meta property="og:description" content="『전남광주교육 동행』 창간호 원고 검토본을 확인하고 최종 수정 원고를 제출하는 곳입니다.">
+<meta property="og:url" content="https://kuro095-gif.github.io/donghaeng-hub/">
+<meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -483,7 +489,7 @@
     CONF = c;
     $('deadline').textContent = '수정본 제출 마감 ' + c.deadline;
     $('footer').innerHTML = '문의: ' + esc(c.contact) + '<br>' + esc(c.email);
-    document.title = '동행 투고 허브';
+    document.title = '원고 검토본 확인 허브 | 전남광주교육 동행';
     document.querySelectorAll('.cfg-deadline').forEach(function (el) { if (c.deadline) el.textContent = c.deadline; });
     document.querySelectorAll('.cfg-email').forEach(function (el) { if (c.email) el.textContent = c.email; });
   }).catch(function () { $('deadline').textContent = '설정을 불러오지 못했습니다'; });
