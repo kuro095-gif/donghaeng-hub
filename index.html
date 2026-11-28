@@ -207,7 +207,7 @@
       <ol class="steps">
         <li>내 원고의 <b>검토본</b>을 열어 편집위원 의견(한글 메모, 빨간 글씨 표시)을 확인합니다.</li>
         <li>의견을 반영해 원고를 고칩니다. 검토본 파일은 내려받아 한글에서 바로 수정하셔도 됩니다.</li>
-        <li><b>수정본 보내기</b>에서 Gmail·메일 앱으로 바로 쓰거나, 주소·제목·본문을 복사해 쓰시는 메일로 보냅니다.</li>
+        <li><b>수정본 제출하기</b>에서 Gmail·메일 앱으로 바로 쓰거나, 주소·제목·본문을 복사해 쓰시는 메일로 보냅니다.</li>
       </ol>
       <p class="muted">휴대폰에서는 검토본 파일 대신 ‘검토 의견 보기’로 의견을 바로 읽으실 수 있습니다.</p>
     </div>
@@ -390,7 +390,7 @@
           '<div class="meta">' + esc(it.author ? it.author + ' 장학사' : '') + '</div></div></div>' +
           '<div style="margin-top:6px">' + tags(it) + '</div>' +
           '<div class="btn-row">' + fileButtons(it) +
-          '<button class="btn primary small" type="button" onclick="toggleMail(this)">수정본 보내기</button></div>' +
+          '<button class="btn primary small" type="button" onclick="toggleMail(this)">수정본 제출하기</button></div>' +
           '<div class="mail hidden">' + mailBlock(it) + '</div>' +
           memoBlock(it) + '</div>';
       }).join('');
