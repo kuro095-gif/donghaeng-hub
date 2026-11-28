@@ -395,6 +395,7 @@ function replaceMemos_(ss, info, a) {
   var tag = info.slot === 2 ? '(검토본2)' : '';
   var keep = vals.filter(function (r) {
     if (String(r[0]) !== info.id) return !!r[0];
+    if (String(r[1]).indexOf('편집위원') === 0) return true; // 직접 입력한 '편집위원 의견'은 자동 동기화가 지우지 않음
     var isSlot2 = String(r[1]).indexOf('검토본2') >= 0;
     return info.slot === 2 ? !isSlot2 : isSlot2;
   });

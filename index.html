@@ -58,6 +58,9 @@
   details { margin-top: 8px; } summary { cursor: pointer; color: var(--brand); font-size: 14px; }
   details.memo-toggle > summary { display: inline-block; background: var(--brand-soft); border: 1.5px solid var(--brand); border-radius: 10px; padding: 8px 12px; font-weight: 500; font-size: 15px; }
   details.memo-toggle[open] > summary { margin-bottom: 4px; }
+  .editor-box { background: var(--warn-bg); border: 1px solid #f1d9a8; border-radius: 10px; padding: 10px 12px; margin-top: 8px; }
+  .editor-title { font-weight: 700; font-size: 14px; color: #8a5a00; }
+  .editor-box ol { padding-left: 20px; margin: 6px 0 0; font-size: 14px; } .editor-box li { margin: 4px 0; }
   .file-note { font-size: 13px; color: var(--sub); margin: 6px 0 0; }
   .memo { background: #fafaf7; border-left: 3px solid var(--brand); padding: 8px 10px; margin: 8px 0; border-radius: 0 8px 8px 0; font-size: 14px; }
   .memo.red { border-left-color: #c62828; }
@@ -385,15 +388,23 @@
   }
 
   function memoBlock(it) {
-    if (!it.memos || !it.memos.length) {
+    var all = it.memos || [];
+    var ed = all.filter(function (m) { return m.kind.indexOf('편집위원') === 0; });
+    var memo = all.filter(function (m) { return m.kind.indexOf('메모') === 0; });
+    var red = all.filter(function (m) { return m.kind.indexOf('빨간') === 0; });
+    var html = '';
+    if (ed.length) {
+      html += '<div class="editor-box"><div class="editor-title">📝 편집위원 수정·보완 의견</div><ol>' +
+        ed.map(function (m) { return '<li>' + esc(m.text).replace(/\n/g, '<br>') + '</li>'; }).join('') + '</ol></div>';
+    }
+    if (!memo.length && !red.length) {
+      if (ed.length) return html;
       return '<p class="muted" style="margin:8px 0 0">' + (it.form === '미분석' ? '의견 요약을 준비하고 있습니다. 한글 파일을 받아 확인해 주세요.' :
         it.form && it.form.indexOf('PDF') === 0 ? '이 검토본에는 개별 의견이 없습니다. 위 이용 안내의 공통 수정 사항을 참고해 주세요.' :
         '개별 수정 의견이 없습니다.') + '</p>';
     }
-    var memo = it.memos.filter(function (m) { return m.kind.indexOf('메모') === 0; });
-    var red = it.memos.filter(function (m) { return m.kind.indexOf('빨간') === 0; });
-    var html = '<details class="memo-toggle"><summary>💬 검토 의견 보기 (메모 ' + memo.length + '건' + (red.length ? ', 빨간 글씨 ' + red.length + '곳' : '') + ')</summary>';
-    memo.forEach(function (m, i) {
+    html += '<details class="memo-toggle"><summary>💬 검토 의견 보기 (메모 ' + memo.length + '건' + (red.length ? ', 빨간 글씨 ' + red.length + '곳' : '') + ')</summary>';
+    memo.forEach(function (m) {
       html += '<div class="memo">' + (m.where ? '<span class="where">“' + esc(m.where) + '”</span>' : '') +
         esc(m.text).replace(/\n/g, '<br>') + (m.kind.indexOf('검토본2') > 0 ? ' <span class="tag">검토본2</span>' : '') + '</div>';
     });
@@ -423,7 +434,7 @@
     });
     if (!b) return '';
     var note = hasHwp ? '<p class="file-note">PC의 한글 프로그램에서 열어 수정해 주세요. ' +
-      (it.memos && it.memos.length ? '휴대폰에서는 위 <b>‘검토 의견 보기’</b>로 의견을 확인하실 수 있습니다. ' : '') +
+      ((it.memos || []).some(function (m) { return /^(메모|빨간)/.test(m.kind); }) ? '휴대폰에서는 위 <b>‘검토 의견 보기’</b>로 의견을 확인하실 수 있습니다. ' : '') +
       '용량이 큰 파일은 ‘바이러스 검사를 할 수 없음’ 확인 화면이 나올 수 있으니 <b>‘무시하고 다운로드’</b>를 눌러 주세요.</p>' : '';
     return '<div class="btn-row">' + b + '</div>' + note;
   }
