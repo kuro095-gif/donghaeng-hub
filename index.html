@@ -100,7 +100,7 @@
       <h2>허브 이용 방법</h2>
       <ol class="steps">
         <li>내 원고의 <b>검토본</b>을 열어 편집위원 의견(한글 메모, 빨간 글씨 표시)을 확인합니다.</li>
-        <li>의견을 반영해 원고를 고칩니다. 검토본 파일은 내려받아 한글에서 바로 수정하셔도 됩니다.</li>
+        <li>의견을 반영해 원고를 고칩니다. <b>⬇ 내려받기</b>를 누르면 검토본 파일을 바로 받아 한글에서 바로 수정할 수 있습니다.</li>
         <li><b>수정본 제출하기</b>에서 Gmail·메일 앱으로 바로 쓰거나, 주소·제목·본문을 복사해 쓰시는 메일로 보냅니다.</li>
       </ol>
       <p class="muted">휴대폰에서는 검토본 파일 대신 ‘검토 의견 보기’로 의견을 바로 읽으실 수 있습니다.</p>
@@ -395,10 +395,16 @@
     return html + '</details>';
   }
 
+  function driveId(url) { var m = String(url || '').match(/\/d\/([\w-]{20,})/) || String(url || '').match(/[?&]id=([\w-]{20,})/); return m ? m[1] : ''; }
+  function downloadUrl(url) { var id = driveId(url); return id ? 'https://drive.google.com/uc?export=download&id=' + id : url; }
+
   function fileButtons(it) {
     var b = '';
-    if (it.link1) b += '<a class="btn ghost small" href="' + esc(it.link1) + '" target="_blank" rel="noopener">검토본 열기' + (it.link2 ? ' 1' : '') + '</a>';
-    if (it.link2) b += '<a class="btn ghost small" href="' + esc(it.link2) + '" target="_blank" rel="noopener">검토본 열기 2</a>';
+    [[it.link1, it.link2 ? ' 1' : ''], [it.link2, ' 2']].forEach(function (x) {
+      if (!x[0]) return;
+      b += '<a class="btn ghost small" href="' + esc(x[0]) + '" target="_blank" rel="noopener">검토본 열기' + x[1] + '</a>';
+      b += '<a class="btn ghost small" href="' + esc(downloadUrl(x[0])) + '" rel="noopener">⬇ 내려받기' + x[1] + '</a>';
+    });
     return b;
   }
 
