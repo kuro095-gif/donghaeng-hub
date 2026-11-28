@@ -228,7 +228,7 @@ function parseFileName_(name, folderType) {
   return {
     id: id,
     type: id.indexOf('청') === 0 ? '지원청' : '개별',
-    slot: /검토본\s*2/.test(name) ? 2 : 1,
+    slot: /검토본\s*2|검토\s*의견/.test(name) ? 2 : 1, // '검토본2'나 '…검토의견' 파일은 두 번째 칸
     ext: ext.toLowerCase(),
     name: name
   };
