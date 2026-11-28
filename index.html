@@ -414,8 +414,9 @@
       html += '<div class="editor-box"><div class="editor-title">📝 편집위원 수정·보완 의견</div><ol>' +
         ed.map(function (m) { return '<li>' + esc(m.text).replace(/\n/g, '<br>') + '</li>'; }).join('') + '</ol></div>';
     }
+    var isPdf = it.form && it.form.indexOf('PDF') === 0;
     if (!memo.length && !red.length) {
-      if (ed.length) return html;
+      if (ed.length) return html + (isPdf ? '<p class="muted" style="margin:8px 0 0">PDF 검토본을 확인해 주세요.</p>' : '');
       return '<p class="muted" style="margin:8px 0 0">' + (it.form === '미분석' ? '의견 요약을 준비하고 있습니다. 한글 파일을 받아 확인해 주세요.' :
         it.form && it.form.indexOf('PDF') === 0 ? 'PDF 검토본을 확인해 주세요.' :
         '개별 수정 의견이 없습니다.') + '</p>';
