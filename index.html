@@ -50,6 +50,9 @@
   .tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--brand-soft); color: var(--brand); margin-right: 4px; white-space: nowrap; }
   .tag.warn { background: var(--warn-bg); color: #8a5a00; } .tag.ok { background: #e3f3ea; color: var(--ok); }
   details { margin-top: 8px; } summary { cursor: pointer; color: var(--brand); font-size: 14px; }
+  details.memo-toggle > summary { display: inline-block; background: var(--brand-soft); border: 1.5px solid var(--brand); border-radius: 10px; padding: 8px 12px; font-weight: 500; font-size: 15px; }
+  details.memo-toggle[open] > summary { margin-bottom: 4px; }
+  .file-note { font-size: 13px; color: var(--sub); margin: 6px 0 0; }
   .memo { background: #fafaf7; border-left: 3px solid var(--brand); padding: 8px 10px; margin: 8px 0; border-radius: 0 8px 8px 0; font-size: 14px; }
   .memo.red { border-left-color: #c62828; }
   .memo .where { color: var(--sub); font-size: 13px; display: block; }
@@ -99,11 +102,11 @@
     <div class="card">
       <h2>허브 이용 방법</h2>
       <ol class="steps">
-        <li>내 원고의 <b>검토본</b>을 열어 편집위원 의견(한글 메모, 빨간 글씨 표시)을 확인합니다.</li>
-        <li>의견을 반영해 원고를 고칩니다. <b>⬇ 내려받기</b>를 누르면 검토본 파일을 바로 받아 한글에서 바로 수정할 수 있습니다.</li>
+        <li><b>💬 검토 의견 보기</b>를 눌러 편집위원 의견(한글 메모, 빨간 글씨 표시)을 확인합니다. 휴대폰에서도 바로 읽을 수 있습니다.</li>
+        <li><b>⬇ 한글 파일 받기</b>로 검토본(.hwpx)을 내려받아 PC의 한글 프로그램에서 수정합니다. PDF 검토본은 <b>📄 PDF 바로 보기</b>로 확인합니다.</li>
         <li><b>수정본 제출하기</b>에서 Gmail·메일 앱으로 바로 쓰거나, 주소·제목·본문을 복사해 쓰시는 메일로 보냅니다.</li>
       </ol>
-      <p class="muted">휴대폰에서는 검토본 파일 대신 ‘검토 의견 보기’로 의견을 바로 읽으실 수 있습니다.</p>
+      <p class="muted">용량이 큰 파일은 받을 때 ‘바이러스 검사를 할 수 없음’ 확인 화면이 나올 수 있습니다. ‘무시하고 다운로드’를 누르시면 됩니다.</p>
     </div>
   </section>
 
@@ -377,13 +380,13 @@
 
   function memoBlock(it) {
     if (!it.memos || !it.memos.length) {
-      return '<p class="muted" style="margin:8px 0 0">' + (it.form === '미분석' ? '파일 용량이 커서 의견 요약을 준비하지 못했습니다. 검토본 파일을 열어 확인해 주세요.' :
+      return '<p class="muted" style="margin:8px 0 0">' + (it.form === '미분석' ? '의견 요약을 준비하고 있습니다. 한글 파일을 받아 확인해 주세요.' :
         it.form && it.form.indexOf('PDF') === 0 ? '이 검토본에는 개별 의견이 없습니다. 위 이용 안내의 공통 수정 사항을 참고해 주세요.' :
         '개별 수정 의견이 없습니다.') + '</p>';
     }
     var memo = it.memos.filter(function (m) { return m.kind.indexOf('메모') === 0; });
     var red = it.memos.filter(function (m) { return m.kind.indexOf('빨간') === 0; });
-    var html = '<details><summary>검토 의견 보기 (메모 ' + memo.length + '건' + (red.length ? ', 빨간 글씨 ' + red.length + '곳' : '') + ')</summary>';
+    var html = '<details class="memo-toggle"><summary>💬 검토 의견 보기 (메모 ' + memo.length + '건' + (red.length ? ', 빨간 글씨 ' + red.length + '곳' : '') + ')</summary>';
     memo.forEach(function (m, i) {
       html += '<div class="memo">' + (m.where ? '<span class="where">“' + esc(m.where) + '”</span>' : '') +
         esc(m.text).replace(/\n/g, '<br>') + (m.kind.indexOf('검토본2') > 0 ? ' <span class="tag">검토본2</span>' : '') + '</div>';
@@ -398,14 +401,25 @@
   function driveId(url) { var m = String(url || '').match(/\/d\/([\w-]{20,})/) || String(url || '').match(/[?&]id=([\w-]{20,})/); return m ? m[1] : ''; }
   function downloadUrl(url) { var id = driveId(url); return id ? 'https://drive.google.com/uc?export=download&id=' + id : url; }
 
+  function fileExt(name, url) { var m = String(name || '').match(/\.(hwpx|hwp|pdf)$/i); return m ? m[1].toLowerCase() : ''; }
+
   function fileButtons(it) {
-    var b = '';
-    [[it.link1, it.link2 ? ' 1' : ''], [it.link2, ' 2']].forEach(function (x) {
+    var b = '', hasHwp = false;
+    [[it.link1, it.file1, it.link2 ? ' 1' : ''], [it.link2, it.file2, ' 2']].forEach(function (x) {
       if (!x[0]) return;
-      b += '<a class="btn ghost small" href="' + esc(x[0]) + '" target="_blank" rel="noopener">검토본 열기' + x[1] + '</a>';
-      b += '<a class="btn ghost small" href="' + esc(downloadUrl(x[0])) + '" rel="noopener">⬇ 내려받기' + x[1] + '</a>';
+      var ext = fileExt(x[1]);
+      if (ext === 'pdf') {
+        b += '<a class="btn ghost small" href="' + esc(x[0]) + '" target="_blank" rel="noopener">📄 PDF 바로 보기' + x[2] + '</a>';
+      } else {
+        hasHwp = true;
+        b += '<a class="btn ghost small" href="' + esc(downloadUrl(x[0])) + '" rel="noopener">⬇ 한글 파일 받기' + x[2] + ' (.' + (ext || 'hwpx') + ')</a>';
+      }
     });
-    return b;
+    if (!b) return '';
+    var note = hasHwp ? '<p class="file-note">PC의 한글 프로그램에서 열어 수정해 주세요. ' +
+      (it.memos && it.memos.length ? '휴대폰에서는 위 <b>‘검토 의견 보기’</b>로 의견을 확인하실 수 있습니다. ' : '') +
+      '용량이 큰 파일은 ‘바이러스 검사를 할 수 없음’ 확인 화면이 나올 수 있으니 <b>‘무시하고 다운로드’</b>를 눌러 주세요.</p>' : '';
+    return '<div class="btn-row">' + b + '</div>' + note;
   }
 
   function tags(it) {
@@ -430,10 +444,9 @@
           '<div class="item-title">' + esc(it.id) + ' ' + esc(it.org) + '</div>' +
           '<div class="meta">' + esc(it.author ? it.author + ' 장학사' : '') + '</div></div></div>' +
           '<div style="margin-top:6px">' + tags(it) + '</div>' +
-          '<div class="btn-row">' + fileButtons(it) +
-          '<button class="btn primary small" type="button" onclick="toggleMail(this)">수정본 제출하기</button></div>' +
-          '<div class="mail hidden">' + mailBlock(it) + '</div>' +
-          memoBlock(it) + '</div>';
+          memoBlock(it) + fileButtons(it) +
+          '<div class="btn-row"><button class="btn primary small" type="button" onclick="toggleMail(this)">수정본 제출하기</button></div>' +
+          '<div class="mail hidden">' + mailBlock(it) + '</div></div>';
       }).join('');
     }).catch(showError('officeList'));
   }
@@ -456,8 +469,7 @@
           '<div class="item-title">' + esc(it.title || it.file1) + '</div>' +
           '<div class="meta">' + esc(it.org) + ' · ' + esc(it.author) + '</div>' +
           '<div style="margin-top:6px">' + tags(it) + '</div>' +
-          '<div class="btn-row">' + fileButtons(it) + '</div>' +
-          memoBlock(it) + mailBlock(it) + '</div>';
+          memoBlock(it) + fileButtons(it) + mailBlock(it) + '</div>';
       }).join('');
     }).catch(showError('authorResult'));
   }
