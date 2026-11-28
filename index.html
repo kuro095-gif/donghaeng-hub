@@ -127,17 +127,9 @@
   <!-- 지원청 화면 -->
   <section id="v-office" class="hidden">
     <button class="back" onclick="go('home')">← 처음으로</button>
-    <div class="card share-card">
-      <img src="assets/qr-donghaeng.png" alt="원고 검토본 확인 허브 QR코드 (joo.is/동행검토허브)" class="share-qr">
-      <div class="share-body">
-        <div class="share-title">동료 장학사님께 허브 공유하기</div>
-        <div class="share-link">joo.is/동행검토허브</div>
-        <div class="btn-row" style="margin-top:8px">
-          <button class="btn primary small" type="button" onclick="shareHub()">공유하기</button>
-          <button class="btn ghost small" type="button" onclick="copy(shareText(), '링크를')">링크 복사</button>
-          <a class="btn ghost small" href="assets/qr-donghaeng.png" download="동행검토허브_QR.png">QR 저장</a>
-        </div>
-      </div>
+    <div class="card">
+      <h2>24개 교육지원청 검토본</h2>
+      <div id="officeList" class="loading">목록을 불러오는 중입니다…</div>
     </div>
     <div class="card">
       <h2>이용 안내</h2>
@@ -246,9 +238,17 @@
         </div>
       </details>
     </div>
-    <div class="card">
-      <h2>24개 교육지원청 검토본</h2>
-      <div id="officeList" class="loading">목록을 불러오는 중입니다…</div>
+    <div class="card share-card">
+      <img src="assets/qr-donghaeng.png" alt="원고 검토본 확인 허브 QR코드 (joo.is/동행검토허브)" class="share-qr">
+      <div class="share-body">
+        <div class="share-title">동료 장학사님께 허브 공유하기</div>
+        <div class="share-link">joo.is/동행검토허브</div>
+        <div class="btn-row" style="margin-top:8px">
+          <button class="btn primary small" type="button" onclick="shareHub()">공유하기</button>
+          <button class="btn ghost small" type="button" onclick="copy(shareText(), '링크를')">링크 복사</button>
+          <a class="btn ghost small" href="assets/qr-donghaeng.png" download="동행검토허브_QR.png">QR 저장</a>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -417,7 +417,7 @@
     if (!memo.length && !red.length) {
       if (ed.length) return html;
       return '<p class="muted" style="margin:8px 0 0">' + (it.form === '미분석' ? '의견 요약을 준비하고 있습니다. 한글 파일을 받아 확인해 주세요.' :
-        it.form && it.form.indexOf('PDF') === 0 ? '이 검토본에는 개별 의견이 없습니다. 위 이용 안내의 공통 수정 사항을 참고해 주세요.' :
+        it.form && it.form.indexOf('PDF') === 0 ? 'PDF 검토본을 확인해 주세요.' :
         '개별 수정 의견이 없습니다.') + '</p>';
     }
     html += '<details class="memo-toggle"><summary>💬 검토 의견 보기 (메모 ' + memo.length + '건' + (red.length ? ', 빨간 글씨 ' + red.length + '곳' : '') + ')</summary>';
