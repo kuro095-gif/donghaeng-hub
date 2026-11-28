@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>동행 투고 허브</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="전남광주교육 동행 창간호 투고 원고 검토본 확인 및 수정본 제출">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f6f5f1; --card: #ffffff; --ink: #1d2430; --sub: #5b6472; --line: #e3e1da;
+    --brand: #1f4e79; --brand-soft: #e8f0f8; --accent: #c0582b; --ok: #2f7d4f; --warn-bg: #fff6e5;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: 'Noto Sans KR', system-ui, -apple-system, 'Apple SD Gothic Neo', sans-serif; line-height: 1.6; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 20px 16px 56px; }
+  header.top { padding: 8px 0 18px; }
+  .kicker { font-size: 13px; color: var(--sub); letter-spacing: .02em; }
+  h1 { font-size: 24px; margin: 4px 0 6px; line-height: 1.35; }
+  h2 { font-size: 19px; margin: 0 0 10px; }
+  .deadline { display: inline-flex; gap: 8px; align-items: center; background: var(--accent); color: #fff;
+    border-radius: 999px; padding: 6px 14px; font-weight: 700; font-size: 15px; margin-top: 6px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin: 14px 0; }
+  .choice { display: grid; gap: 12px; grid-template-columns: 1fr; margin-top: 8px; }
+  @media (min-width: 560px) { .choice { grid-template-columns: 1fr 1fr; } }
+  .choice button { text-align: left; background: var(--card); border: 1.5px solid var(--line); border-radius: 14px;
+    padding: 20px 18px; cursor: pointer; font: inherit; color: inherit; }
+  .choice button:hover, .choice button:focus-visible { border-color: var(--brand); outline: none; }
+  .choice b { display: block; font-size: 18px; color: var(--brand); margin-bottom: 4px; }
+  .choice span { font-size: 14px; color: var(--sub); }
+  .steps { margin: 0; padding-left: 20px; } .steps li { margin: 4px 0; }
+  .muted { color: var(--sub); font-size: 14px; }
+  .back { background: none; border: 0; color: var(--brand); font: inherit; font-size: 15px; padding: 0; cursor: pointer; margin-bottom: 6px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 10px; padding: 10px 14px;
+    font: inherit; font-size: 15px; font-weight: 500; text-decoration: none; cursor: pointer; border: 1.5px solid var(--brand); }
+  .btn.primary { background: var(--brand); color: #fff; }
+  .btn.ghost { background: #fff; color: var(--brand); }
+  .btn.small { padding: 6px 10px; font-size: 13px; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  input[type=text] { width: 100%; font: inherit; font-size: 17px; padding: 12px 14px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; }
+  input[type=text]:focus { outline: none; border-color: var(--brand); }
+  .search-row { display: flex; gap: 8px; } .search-row input { flex: 1; }
+  .item { border-top: 1px solid var(--line); padding: 14px 0; } .item:first-child { border-top: 0; padding-top: 4px; }
+  .item-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+  .item-title { font-weight: 700; font-size: 16px; }
+  .meta { font-size: 13px; color: var(--sub); }
+  .tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--brand-soft); color: var(--brand); margin-right: 4px; white-space: nowrap; }
+  .tag.warn { background: var(--warn-bg); color: #8a5a00; } .tag.ok { background: #e3f3ea; color: var(--ok); }
+  details { margin-top: 8px; } summary { cursor: pointer; color: var(--brand); font-size: 14px; }
+  .memo { background: #fafaf7; border-left: 3px solid var(--brand); padding: 8px 10px; margin: 8px 0; border-radius: 0 8px 8px 0; font-size: 14px; }
+  .memo.red { border-left-color: #c62828; }
+  .memo .where { color: var(--sub); font-size: 13px; display: block; }
+  .notice { background: var(--warn-bg); border: 1px solid #f1d9a8; border-radius: 12px; padding: 12px 14px; font-size: 14px; }
+  .mailbox { background: var(--brand-soft); border-radius: 12px; padding: 14px; margin-top: 12px; }
+  .mailbox code { font-family: inherit; font-weight: 700; word-break: break-all; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #1d2430; color: #fff;
+    padding: 10px 16px; border-radius: 999px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  .loading { color: var(--sub); padding: 16px 0; }
+  footer { margin-top: 28px; font-size: 13px; color: var(--sub); text-align: center; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="kicker">전남광주통합특별시교육청교육연구정보원 · 『전남광주교육 동행』 창간호</div>
+    <h1>투고 원고 검토본 확인 허브</h1>
+    <div class="deadline" id="deadline">수정본 제출 마감 확인 중…</div>
+  </header>
+
+  <!-- 첫 화면 -->
+  <section id="v-home">
+    <div class="card">
+      <h2>어떤 원고를 확인하시나요?</h2>
+      <div class="choice">
+        <button type="button" onclick="go('office')"><b>교육지원청 원고</b><span>「교육지원청 이야기」 24개 지원청 장학사님</span></button>
+        <button type="button" onclick="go('author')"><b>개별 투고 원고</b><span>교사·연구자·학생 등 개별 집필자</span></button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>이용 방법</h2>
+      <ol class="steps">
+        <li>내 원고의 <b>검토본</b>을 열어 편집위원 의견(한글 메모, 빨간 글씨 표시)을 확인합니다.</li>
+        <li>의견을 반영해 원고를 고칩니다. 검토본 파일은 내려받아 한글에서 바로 수정하셔도 됩니다.</li>
+        <li><b>수정본 보내기</b> 버튼을 눌러 메일로 보냅니다. 받는 사람과 제목은 자동으로 채워집니다.</li>
+      </ol>
+      <p class="muted">휴대폰에서는 검토본 파일 대신 아래 ‘검토 의견 보기’로 의견을 바로 읽으실 수 있습니다.</p>
+    </div>
+  </section>
+
+  <!-- 지원청 화면 -->
+  <section id="v-office" class="hidden">
+    <button class="back" onclick="go('home')">← 처음으로</button>
+    <div class="card">
+      <h2>교육지원청 원고 공통 수정 방향</h2>
+      <p class="muted" style="margin-top:0">24개 교육지원청 원고가 한 권 안에서 고르게 어우러지도록 편집위원 의견을 모았습니다. 다른 지원청 원고도 함께 보시며 참고해 주세요.</p>
+      <ol class="steps">
+        <li><b>4단계 목차</b>: 프롤로그 → 실천 과정 → 변화와 성과 → 에필로그</li>
+        <li>사업 실적 나열보다 <b>학생·교사의 변화가 드러나는 이야기</b>, 참여자 소감 추가</li>
+        <li>실적과 수치는 <b>표·그래프·인포그래픽</b>으로 (어려우면 핵심 수치만 정리)</li>
+        <li><b>대표 사진</b>만 본문에 싣고 추가 자료는 <b>QR코드</b>로, 사진 원본은 별도 제출</li>
+        <li>제목·기관명·집필자 표기 통일, 서식 안내 문구 삭제, 오탈자 확인</li>
+      </ol>
+      <div class="btn-row"><a class="btn ghost" id="guideLink" href="#" target="_blank" rel="noopener">공통 안내문 전문 보기</a></div>
+    </div>
+    <div class="card">
+      <h2>24개 교육지원청 검토본</h2>
+      <div id="officeList" class="loading">목록을 불러오는 중입니다…</div>
+    </div>
+  </section>
+
+  <!-- 개별 화면 -->
+  <section id="v-author" class="hidden">
+    <button class="back" onclick="go('home')">← 처음으로</button>
+    <div class="card">
+      <h2>내 원고 찾기</h2>
+      <p class="muted" style="margin-top:0">원고에 적은 집필자 이름을 입력해 주세요. 본인 원고의 검토본만 보입니다.</p>
+      <form class="search-row" onsubmit="search(event)">
+        <input type="text" id="nameInput" placeholder="예: 홍길동" autocomplete="name" maxlength="20">
+        <button class="btn primary" type="submit">찾기</button>
+      </form>
+      <div id="authorResult"></div>
+    </div>
+  </section>
+
+  <footer id="footer"></footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+  /* ▼ Apps Script 웹 앱 URL (배포 후 받은 .../exec 주소) */
+  var API_URL = 'https://script.google.com/macros/s/AKfycbzcvr3IpyvV-9iDu1bgELz6Tp0Owf0_QmgcIw7ywfKQK6V7zKcYuvvPoZyZmHkEGSzd/exec';
+
+  var CONF = null;
+
+  function api(params) {
+    var q = Object.keys(params).map(function (k) { return k + '=' + encodeURIComponent(params[k]); }).join('&');
+    return fetch(API_URL + '?' + q, { method: 'GET', redirect: 'follow' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  }
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  function go(view) {
+    ['home', 'office', 'author'].forEach(function (v) { $('v-' + v).classList.toggle('hidden', v !== view); });
+    window.scrollTo(0, 0);
+    if (view === 'office' && !go.officeLoaded) { go.officeLoaded = true; loadOffices(); }
+    if (view === 'author') setTimeout(function () { $('nameInput').focus(); }, 50);
+  }
+
+  function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('show'); }, 1800); }
+
+  function copy(text, label) {
+    function fallback() {
+      var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toast(label + ' 복사했습니다'); } catch (e) { prompt('아래 내용을 복사해 주세요', text); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast(label + ' 복사했습니다'); }, fallback);
+    } else fallback();
+  }
+
+  function subjectFor(it) {
+    var org = it.org || '';
+    var name = it.author || '';
+    return (CONF.subjectTemplate || '[동행 수정고] {소속}_{이름}').replace('{소속}', org).replace('{이름}', name);
+  }
+
+  function bodyFor(it) {
+    return [
+      '장원선 연구사님, 안녕하세요.',
+      '『전남광주교육 동행』 창간호 수정 원고를 보내드립니다.',
+      '',
+      '- 원고번호: ' + it.id,
+      '- 소속: ' + (it.org || ''),
+      '- 집필자: ' + (it.author || ''),
+      '- 첨부: 최종 수정 원고, 수록 사진 원본, QR코드 관련 자료',
+      '',
+      '(파일명 예: ' + (CONF.fileRule || '원고번호-원고제목_집필자성명_최종수정본') + ')',
+      '',
+      '감사합니다.'
+    ].join('\n');
+  }
+
+  function mailBlock(it) {
+    var subj = subjectFor(it);
+    var href = 'mailto:' + encodeURIComponent(CONF.email) + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(bodyFor(it));
+    var key = 'k' + Math.random().toString(36).slice(2);
+    window[key] = { email: CONF.email, subj: subj };
+    return '<div class="mailbox">' +
+      '<div class="meta">받는 사람</div><code>' + esc(CONF.email) + '</code>' +
+      '<div class="meta" style="margin-top:6px">메일 제목</div><code>' + esc(subj) + '</code>' +
+      '<div class="btn-row">' +
+        '<a class="btn primary" href="' + href + '">✉ 수정본 보내기</a>' +
+        '<button class="btn ghost small" type="button" onclick="copy(window.' + key + '.email,\'메일 주소를\')">주소 복사</button>' +
+        '<button class="btn ghost small" type="button" onclick="copy(window.' + key + '.subj,\'제목을\')">제목 복사</button>' +
+      '</div>' +
+      '<p class="muted" style="margin:8px 0 0">메일 앱이 열리지 않으면 주소와 제목을 복사해 업무 메일에서 보내 주세요. 수정 원고와 사진 원본 파일을 꼭 첨부해 주세요.</p>' +
+    '</div>';
+  }
+
+  function memoBlock(it) {
+    if (!it.memos || !it.memos.length) {
+      return '<p class="muted" style="margin:8px 0 0">' + (it.form === '미분석' ? '파일 용량이 커서 의견 요약을 준비하지 못했습니다. 검토본 파일을 열어 확인해 주세요.' :
+        it.form && it.form.indexOf('PDF') === 0 ? '이 검토본에는 개별 의견이 없습니다. 공통 수정 방향을 참고해 주세요.' :
+        '개별 수정 의견이 없습니다.') + '</p>';
+    }
+    var memo = it.memos.filter(function (m) { return m.kind.indexOf('메모') === 0; });
+    var red = it.memos.filter(function (m) { return m.kind.indexOf('빨간') === 0; });
+    var html = '<details><summary>검토 의견 보기 (메모 ' + memo.length + '건' + (red.length ? ', 빨간 글씨 ' + red.length + '곳' : '') + ')</summary>';
+    memo.forEach(function (m, i) {
+      html += '<div class="memo">' + (m.where ? '<span class="where">“' + esc(m.where) + '”</span>' : '') +
+        esc(m.text).replace(/\n/g, '<br>') + (m.kind.indexOf('검토본2') > 0 ? ' <span class="tag">검토본2</span>' : '') + '</div>';
+    });
+    if (red.length) {
+      html += '<p class="meta" style="margin:10px 0 4px">빨간 글씨로 표시된 곳 (맞춤법·띄어쓰기·표현 확인)</p>';
+      red.forEach(function (m) { html += '<div class="memo red">' + esc(m.where) + '</div>'; });
+    }
+    return html + '</details>';
+  }
+
+  function fileButtons(it) {
+    var b = '';
+    if (it.link1) b += '<a class="btn ghost small" href="' + esc(it.link1) + '" target="_blank" rel="noopener">검토본 열기' + (it.link2 ? ' 1' : '') + '</a>';
+    if (it.link2) b += '<a class="btn ghost small" href="' + esc(it.link2) + '" target="_blank" rel="noopener">검토본 열기 2</a>';
+    return b;
+  }
+
+  function tags(it) {
+    var t = '';
+    if (it.submitted) t += '<span class="tag ok">수정본 접수 완료</span>';
+    if (it.note) it.note.split(' · ').forEach(function (n) { t += '<span class="tag' + (n.indexOf('보완') >= 0 ? ' warn' : '') + '">' + esc(n) + '</span>'; });
+    return t;
+  }
+
+  function loadOffices() {
+    if (!CONF) { setTimeout(loadOffices, 200); return; }
+    api({ action: 'offices' }).then(function (res) {
+      if (!res.ok) throw new Error(res.message);
+      var list = res.data;
+      $('officeList').classList.remove('loading');
+      $('officeList').innerHTML = list.map(function (it) {
+        if (it.status !== '검토본 있음') {
+          return '<div class="item"><div class="item-title">' + esc(it.id) + ' ' + esc(it.org) + '</div>' +
+            '<p class="muted" style="margin:4px 0 0">검토본 준비 중입니다. 담당 연구사에게 문의해 주세요.</p></div>';
+        }
+        return '<div class="item"><div class="item-head"><div>' +
+          '<div class="item-title">' + esc(it.id) + ' ' + esc(it.org) + '</div>' +
+          '<div class="meta">' + esc(it.author ? it.author + ' 장학사' : '') + '</div></div></div>' +
+          '<div style="margin-top:6px">' + tags(it) + '</div>' +
+          '<div class="btn-row">' + fileButtons(it) +
+          '<button class="btn primary small" type="button" onclick="toggleMail(this)">수정본 보내기</button></div>' +
+          '<div class="mail hidden">' + mailBlock(it) + '</div>' +
+          memoBlock(it) + '</div>';
+      }).join('');
+    }).catch(showError('officeList'));
+  }
+
+  function toggleMail(btn) { btn.closest('.item').querySelector('.mail').classList.toggle('hidden'); }
+
+  function search(e) {
+    e.preventDefault();
+    if (!CONF) { setTimeout(function () { search(e); }, 200); return; }
+    var name = $('nameInput').value.trim();
+    var box = $('authorResult');
+    if (name.replace(/\s/g, '').length < 2) { box.innerHTML = '<div class="notice" style="margin-top:12px">이름을 두 글자 이상 입력해 주세요.</div>'; return; }
+    box.innerHTML = '<p class="loading">찾는 중입니다…</p>';
+    api({ action: 'find', name: name }).then(function (res) {
+      if (!res.ok) { box.innerHTML = '<div class="notice" style="margin-top:12px">' + esc(res.message) + '</div>'; return; }
+      box.innerHTML = res.data.map(function (it) {
+        if (it.status !== '검토본 있음') return '<div class="notice" style="margin-top:12px">검토본을 준비하고 있습니다. 담당 연구사에게 문의해 주세요.</div>';
+        return '<div class="item" style="margin-top:12px">' +
+          '<div class="meta">' + esc(it.section || '') + '</div>' +
+          '<div class="item-title">' + esc(it.title || it.file1) + '</div>' +
+          '<div class="meta">' + esc(it.org) + ' · ' + esc(it.author) + '</div>' +
+          '<div style="margin-top:6px">' + tags(it) + '</div>' +
+          '<div class="btn-row">' + fileButtons(it) + '</div>' +
+          memoBlock(it) + mailBlock(it) + '</div>';
+      }).join('');
+    }).catch(showError('authorResult'));
+  }
+
+  function showError(id) {
+    return function () { $(id).innerHTML = '<div class="notice">잠시 연결이 원활하지 않습니다. 새로고침 후 다시 시도해 주세요.</div>'; };
+  }
+
+  api({ action: 'config' }).then(function (res) {
+    var c = res.data;
+    CONF = c;
+    $('deadline').textContent = '수정본 제출 마감 ' + c.deadline;
+    if (c.officeGuideUrl) $('guideLink').href = c.officeGuideUrl; else $('guideLink').classList.add('hidden');
+    $('footer').innerHTML = '문의: ' + esc(c.contact) + '<br>' + esc(c.email);
+    document.title = '동행 투고 허브';
+  }).catch(function () { $('deadline').textContent = '설정을 불러오지 못했습니다'; });
+</script>
+</body>
+</html>
