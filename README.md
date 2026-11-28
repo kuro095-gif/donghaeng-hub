@@ -13,3 +13,4 @@
 - `index.html`의 `API_URL` = Apps Script 웹 앱 주소. 시트를 고치면 5분 안에 화면에 반영(바로 반영: Apps Script에서 `clearCache` 실행).
 - `apps-script/Code.gs`를 고친 경우: Apps Script 편집기에 붙여 넣고 **배포 관리 → 수정 → 새 버전**으로 배포(URL 유지).
 - `tools/analyze_hwpx.py`: 새 HWPX 검토본이 들어오면 메모·빨간 글씨·사진 수를 뽑는 도구.
+- `docs/안내문.md`: 지원청용·개별 투고자용 안내문 초안, `docs/배포안내.md`: 배포·운영 절차
