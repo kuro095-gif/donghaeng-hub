@@ -61,6 +61,11 @@
   .editor-box { background: var(--warn-bg); border: 1px solid #f1d9a8; border-radius: 10px; padding: 10px 12px; margin-top: 8px; }
   .editor-title { font-weight: 700; font-size: 14px; color: #8a5a00; }
   .editor-box ol { padding-left: 20px; margin: 6px 0 0; font-size: 14px; } .editor-box li { margin: 4px 0; }
+  .share-card { display: flex; gap: 14px; align-items: center; }
+  .share-qr { width: 104px; height: auto; flex: none; border-radius: 8px; border: 1px solid var(--line); background: #fff; }
+  .share-title { font-weight: 700; font-size: 15px; }
+  .share-link { font-size: 15px; color: var(--brand); font-weight: 500; word-break: break-all; }
+  @media (max-width: 360px) { .share-qr { width: 84px; } }
   .file-note { font-size: 13px; color: var(--sub); margin: 6px 0 0; }
   .memo { background: #fafaf7; border-left: 3px solid var(--brand); padding: 8px 10px; margin: 8px 0; border-radius: 0 8px 8px 0; font-size: 14px; }
   .memo.red { border-left-color: #c62828; }
@@ -122,6 +127,18 @@
   <!-- 지원청 화면 -->
   <section id="v-office" class="hidden">
     <button class="back" onclick="go('home')">← 처음으로</button>
+    <div class="card share-card">
+      <img src="assets/qr-donghaeng.png" alt="원고 검토본 확인 허브 QR코드 (joo.is/동행검토허브)" class="share-qr">
+      <div class="share-body">
+        <div class="share-title">동료 장학사님께 허브 공유하기</div>
+        <div class="share-link">joo.is/동행검토허브</div>
+        <div class="btn-row" style="margin-top:8px">
+          <button class="btn primary small" type="button" onclick="shareHub()">공유하기</button>
+          <button class="btn ghost small" type="button" onclick="copy(shareText(), '링크를')">링크 복사</button>
+          <a class="btn ghost small" href="assets/qr-donghaeng.png" download="동행검토허브_QR.png">QR 저장</a>
+        </div>
+      </div>
+    </div>
     <div class="card">
       <h2>이용 안내</h2>
       <ol class="steps summary">
@@ -468,6 +485,20 @@
     }).catch(showError('officeList'));
   }
 
+  var SHORT_URL = 'https://joo.is/동행검토허브';
+  var FULL_URL = 'https://kuro095-gif.github.io/donghaeng-hub/';
+  function shareText() {
+    return '『전남광주교육 동행』 원고 검토본 확인 허브\n' + SHORT_URL + '\n(접속이 안 되면: ' + FULL_URL + ')';
+  }
+  function shareHub() {
+    if (navigator.share) {
+      navigator.share({ title: '원고 검토본 확인 허브', text: '『전남광주교육 동행』 원고 검토본 확인 허브', url: SHORT_URL })
+        .catch(function () {});
+    } else {
+      copy(shareText(), '링크를');
+    }
+  }
+
   function toggleMail(btn) { btn.closest('.item').querySelector('.mail').classList.toggle('hidden'); }
 
   function search(e) {
@@ -499,7 +530,7 @@
     var c = res.data;
     CONF = c;
     $('deadline').textContent = '수정본 제출 마감 ' + c.deadline;
-    $('footer').innerHTML = '문의: ' + esc(c.contact) + '<br>' + esc(c.email);
+    $('footer').innerHTML = '허브 주소: <b>joo.is/동행검토허브</b><br>문의: ' + esc(c.contact) + '<br>' + esc(c.email);
     document.title = '원고 검토본 확인 허브 | 전남광주교육 동행';
     document.querySelectorAll('.cfg-deadline').forEach(function (el) { if (c.deadline) el.textContent = c.deadline; });
     document.querySelectorAll('.cfg-email').forEach(function (el) { if (c.email) el.textContent = c.email; });
