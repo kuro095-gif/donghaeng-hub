@@ -163,6 +163,8 @@ var SHEET_SYNC = '동기화';
 var SYNC_TIME_LIMIT_MS = 4.5 * 60 * 1000; // 6분 실행 제한 전에 멈추고 다음 시간에 이어서 처리
 var RED_COLORS = ['#FF0000', '#C00000', '#0000FF', '#E00000', '#FF3300'];
 var RED_NOTE = '빨간 글씨로 표시된 부분입니다. 맞춤법·띄어쓰기·표현을 확인해 주세요.';
+var MANUAL_KIND = '편집위원 의견';   // 시트에 직접 입력한 의견 (자동 동기화가 지우지 않음)
+var TABLE_KIND = '편집위원 의견표';  // 원고 끝 의견표에서 자동으로 뽑은 의견 (파일이 바뀌면 다시 뽑음)
 
 /** 처음 한 번 실행: 매시간 syncDrive 등록 + 즉시 1회 실행 */
 function setupHourlySync() {
@@ -170,6 +172,19 @@ function setupHourlySync() {
     if (t.getHandlerFunction() === 'syncDrive') ScriptApp.deleteTrigger(t);
   });
   ScriptApp.newTrigger('syncDrive').timeBased().everyHours(1).create();
+  syncDrive();
+}
+
+/**
+ * 한 번만 실행: 처리 기록을 비우고 모든 원고를 처음부터 다시 읽습니다.
+ * (의견표 읽기 기능을 넣은 뒤, 예전에 처리한 원고의 의견표도 뽑기 위해 사용)
+ * 원고가 많으면 4~5분 뒤 멈추고, 남은 원고는 매시간 동기화가 이어서 처리합니다.
+ * 바로 끝내고 싶으면 실행이 끝난 뒤 syncDrive 를 한 번 더 실행하세요.
+ */
+function resyncAll() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var log = getSyncSheet_(ss);
+  if (log.getLastRow() > 1) log.getRange(2, 1, log.getLastRow() - 1, log.getLastColumn()).clearContent();
   syncDrive();
 }
 
@@ -220,18 +235,35 @@ function parseFileName_(name, folderType) {
   if (/^청\d{2}\s*-\s*청\d{2}/.test(name)) return null; // 청01-청07 묶음 PDF는 분할본을 따로 씀
   var ext = (name.match(/\.(hwpx|hwp|pdf)$/i) || [])[1];
   if (!ext) return null;
-  var id = null, m;
+  var id = null, m, kihoek = null;
   if ((m = name.match(/^청(\d{2})[_\s-]/))) id = '청' + m[1];
   else if ((m = name.match(/^00-기획(\d+)/))) id = '기획' + m[1];
+  else if ((kihoek = matchKihoek_(name))) id = kihoek.id; // 00_기획_교육감_격려사_검토의견 등 (번호 없는 기획 원고)
   else if ((m = name.match(/^(\d{2})_/))) id = '일반' + m[1];
   if (!id) return null;
   return {
     id: id,
     type: id.indexOf('청') === 0 ? '지원청' : '개별',
-    slot: /검토본\s*2|검토\s*의견/.test(name) ? 2 : 1, // '검토본2'나 '…검토의견' 파일은 두 번째 칸
+    // 두 번째 칸: '검토본2' 파일, 원고와 따로 온 지원청 '…_1차검토의견' 파일.
+    // 기획 원고의 '…_검토의견'은 그 자체가 검토본이라 첫 번째 칸.
+    slot: (/검토본\s*2/.test(name) || (/^청\d{2}/.test(name) && /검토\s*의견/.test(name))) ? 2 : 1,
     ext: ext.toLowerCase(),
-    name: name
+    name: name,
+    kihoek: kihoek
   };
+}
+
+/** 번호 없는 기획 원고(격려사·발간사·창간호 소개). 파일 하나씩 따로 줄을 씁니다. */
+var KIHOEK_FILES = [
+  { re: /격려사/,           id: '기획-격려사', org: '전남광주통합특별시교육청', author: '김대중' },
+  { re: /발간사/,           id: '기획-발간사', org: '전남광주통합특별시교육청교육연구정보원', author: '김옥란' },
+  { re: /창간호_?소개|발간취지/, id: '기획-창간호소개', org: '『전남광주교육 동행』 편집진', author: '' }
+];
+function matchKihoek_(name) {
+  if (!/^00_기획_/.test(name)) return null;
+  for (var i = 0; i < KIHOEK_FILES.length; i++) if (KIHOEK_FILES[i].re.test(name)) return KIHOEK_FILES[i];
+  var rest = name.replace(/^00_기획_/, '').replace(/_?검토\s*의견.*$|\.(hwpx|hwp|pdf)$/gi, '').replace(/_/g, '');
+  return { id: '기획-' + rest.slice(0, 12), org: '', author: '' };
 }
 
 function processFile_(ss, file, info) {
@@ -241,9 +273,10 @@ function processFile_(ss, file, info) {
     catch (e) { error = '분석 실패: ' + String(e.message || e).slice(0, 80); }
   }
   updateMainRow_(ss, file, info, analysis, error);
-  if (analysis) replaceMemos_(ss, info, analysis);
+  var tableNote = '';
+  if (analysis) tableNote = replaceMemos_(ss, info, analysis);
   refreshCounts_(ss, info.id, info.ext, analysis);
-  var msg = error ? error : (!analysis ? info.ext.toUpperCase() + ' 연결' : '완료');
+  var msg = error ? error : (!analysis ? info.ext.toUpperCase() + ' 연결' : '완료' + tableNote);
   return { msg: msg, memos: analysis ? analysis.memos.length : '', red: analysis ? analysis.colored.length : '' };
 }
 
@@ -276,13 +309,17 @@ function parseHwpxXml_(sectionXmls, headerXml) {
       if (RED_COLORS.indexOf(c) >= 0) red[attr_(el, 'id')] = true;
     });
   }
-  var memos = [], colored = [];
+  var memos = [], colored = [], tables = [];
   sectionXmls.forEach(function (xml) {
     var root = XmlService.parse(xml).getRootElement();
     var open = {}; // 메모 id → 본문 위치 글자
     var order = [];
     (function visit(el, runRed, inMemo) {
       var name = el.getName();
+      if (name === 'tbl') {
+        var opinions = readOpinionTable_(el);
+        if (opinions) { tables = tables.concat(opinions); return; } // 의견표 글자는 본문·빨간 글씨로 세지 않음
+      }
       if (name === 'fieldBegin' && attr_(el, 'type') === 'MEMO') {
         var id = attr_(el, 'id'), author = '', body = [];
         el.getChildren().forEach(function (c) {
@@ -318,7 +355,56 @@ function parseHwpxXml_(sectionXmls, headerXml) {
       el.getChildren().forEach(function (c) { visit(c, runRed, inMemo); });
     })(root, false, false);
   });
-  return { memos: memos, colored: colored };
+  return { memos: memos, colored: colored, tables: tables };
+}
+
+/**
+ * 원고 끝에 붙은 편집위원 의견표를 읽습니다.
+ *  예) [편집위원회 1차 검토 의견 및 수정 요청] / [정지현 편집위원 1차 검토 의견 및 수정 요청]
+ *      [박미옥 편집위원 1차 검토 의견] — 열: 순서 | 구분·위치 | (확인 내용·원문) | 수정·보완 의견
+ * 의견표가 아니면 null.
+ */
+function readOpinionTable_(tbl) {
+  var rows = childrenNamed_(tbl, 'tr').map(function (tr) { return childrenNamed_(tr, 'tc').map(cellText_); });
+  if (!rows.length) return null;
+  var head = rows.slice(0, 3).map(function (r) { return r.join(' '); }).join(' ');
+  if (!/검토\s*의견/.test(head)) return null;
+  var hIdx = -1;
+  for (var i = 0; i < rows.length; i++) {
+    if (/^순서/.test(rows[i][0] || '') && rows[i].some(function (c) { return /수정/.test(c); })) { hIdx = i; break; }
+  }
+  if (hIdx < 0) return null;
+  var who = (head.match(/\[\s*([^\]]*?)\s*(?:1차\s*)?검토\s*의견/) || [])[1] || '편집위원회';
+  var out = [];
+  rows.slice(hIdx + 1).forEach(function (r) {
+    if (!/^\d+$/.test(r[0] || '')) return;
+    var where = r[1] || '', fix = r[r.length - 1] || '', orig = r.length >= 4 ? (r[2] || '') : '';
+    var text = (where ? where + ': ' : '') + (orig ? orig + ' → ' : '') + fix;
+    out.push({ no: Number(r[0]), where: where, text: text.trim(), author: who + ' 1차 검토' });
+  });
+  return out.length ? out : null;
+}
+
+function childrenNamed_(el, name) {
+  var out = [];
+  (function find(e) {
+    e.getChildren().forEach(function (c) {
+      if (c.getName() === name) out.push(c);
+      else if (c.getName() !== 'tbl') find(c); // 안쪽 표는 건너뜀
+    });
+  })(el);
+  return out;
+}
+
+function cellText_(tc) {
+  var paras = [];
+  (function find(e) {
+    e.getChildren().forEach(function (c) {
+      if (c.getName() === 'p') paras.push(textOf_(c).trim());
+      else find(c);
+    });
+  })(tc);
+  return paras.filter(String).join(' ').replace(/\s+/g, ' ').trim();
 }
 
 function addOpen_(open, tx) { for (var k in open) open[k] += tx; }
@@ -375,6 +461,7 @@ function updateMainRow_(ss, file, info, analysis, error) {
 }
 
 function guessFromName_(info) {
+  if (info.kihoek) return { section: '기획', org: info.kihoek.org || '', author: info.kihoek.author || '' };
   var base = info.name.replace(/\.(hwpx|hwp|pdf)$/i, '').replace(/\(수정[^)]*\)|_?검토본\s*\d/g, '');
   if (info.type === '지원청') {
     var reg = (base.split('_')[1] || '').replace(/\s*원고.*$/, '').trim();
@@ -393,40 +480,56 @@ function replaceMemos_(ss, info, a) {
   var vals = sh.getDataRange().getValues();
   var head = vals.shift();
   var tag = info.slot === 2 ? '(검토본2)' : '';
+  var hasManual = false;
   var keep = vals.filter(function (r) {
     if (String(r[0]) !== info.id) return !!r[0];
-    if (String(r[1]).indexOf('편집위원') === 0) return true; // 직접 입력한 '편집위원 의견'은 자동 동기화가 지우지 않음
+    if (String(r[1]) === MANUAL_KIND) { hasManual = true; return true; } // 직접 입력한 '편집위원 의견'은 자동 동기화가 지우지 않음
     var isSlot2 = String(r[1]).indexOf('검토본2') >= 0;
     return info.slot === 2 ? !isSlot2 : isSlot2;
   });
   var add = [];
   a.memos.forEach(function (m, i) { add.push([info.id, '메모' + tag, i + 1, m.anchor, m.memo, m.author]); });
   a.colored.forEach(function (c, i) { add.push([info.id, '빨간 글씨' + tag, i + 1, c, RED_NOTE, '']); });
+  // 원고 끝 의견표 → '편집위원 의견표' (허브에서 노란 상자로 보임). 같은 내용을 직접 입력해 둔 원고는 겹치지 않게 넣지 않음
+  var tables = a.tables || [], note = '';
+  if (tables.length && hasManual) note = ' (의견표 ' + tables.length + '건: 직접 입력 의견이 있어 생략)';
+  else if (tables.length) {
+    tables.forEach(function (t, i) { add.push([info.id, TABLE_KIND + tag, i + 1, t.where, t.text, t.author]); });
+    note = ' (의견표 ' + tables.length + '건)';
+  }
   var rows = [head].concat(keep, add);
   sh.clearContents();
   sh.getRange(1, 1, rows.length, head.length).setNumberFormat('@').setValues(rows.map(function (r) {
     return r.map(function (v) { return v === null || v === undefined ? '' : String(v); });
   }));
+  return note;
 }
 
 function refreshCounts_(ss, id, ext, analysis) {
   var memoVals = ss.getSheetByName(SHEET_MEMO).getDataRange().getValues();
-  var m = 0, r = 0;
+  var m = 0, r = 0, t = 0;
   memoVals.forEach(function (row) {
     if (String(row[0]) !== id) return;
-    if (String(row[1]).indexOf('메모') === 0) m++; else if (String(row[1]).indexOf('빨간') === 0) r++;
+    var k = String(row[1]);
+    if (k.indexOf('메모') === 0) m++;
+    else if (k.indexOf('빨간') === 0) r++;
+    else if (k.indexOf('편집위원') === 0) t++; // 의견표 + 직접 입력 의견
   });
   var sh = ss.getSheetByName(SHEET_MAIN);
   var ids = sh.getRange(2, 1, Math.max(sh.getLastRow() - 1, 1), 1).getValues();
   for (var i = 0; i < ids.length; i++) {
     if (String(ids[i][0]) !== id) continue;
     var row = i + 2;
-    var form = m && r ? '메모+빨간 글씨' : m ? '메모' : r ? '빨간 글씨' : '의견 없음';
+    var parts = [];
+    if (m) parts.push('메모');
+    if (r) parts.push('빨간 글씨');
+    if (t) parts.push('의견표');
+    var form = parts.length ? parts.join('+') : '의견 없음';
     if (!analysis && ext === 'pdf') form = 'PDF(의견 없음)';
     if (!analysis && ext === 'hwp') form = '미분석(HWP)';
     if (!analysis && ext === 'hwpx') form = '미분석';
     sh.getRange(row, COL.form).setValue(form);
-    sh.getRange(row, COL.memo).setValue(m);
+    sh.getRange(row, COL.memo).setValue(m + t); // 메모 + 편집위원 의견(표·직접 입력) 수
     if (analysis) sh.getRange(row, COL.img).setValue(analysis.images);
     break;
   }
