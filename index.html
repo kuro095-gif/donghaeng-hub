@@ -353,9 +353,16 @@
     } else fallback();
   }
 
+  // 시트 이름 칸에 직함이 적혀 있으면(예: '김혜선 주무관') 그대로, 없으면 '장학사'를 붙임
+  var TITLE_RE = /\s*(장학사|장학관|주무관|연구사|연구관|교사|교감|교장)$/;
+  function withTitle(name) {
+    name = name || '';
+    return !name ? '' : (TITLE_RE.test(name) ? name : name + ' 장학사');
+  }
+
   function subjectFor(it) {
     var org = it.org || '';
-    var name = it.author || '';
+    var name = (it.author || '').replace(TITLE_RE, '');
     return (CONF.subjectTemplate || '[동행 수정고] {소속}_{이름}').replace('{소속}', org).replace('{이름}', name);
   }
 
@@ -438,7 +445,7 @@
   function fileExt(name, url) { var m = String(name || '').match(/\.(hwpx|hwp|pdf)$/i); return m ? m[1].toLowerCase() : ''; }
 
   function fileButtons(it) {
-    var b = '', hasHwp = false;
+    var b = '', hasHwp = false, noPhoto = false;
     [[it.link1, it.file1, it.link2 ? ' 1' : ''], [it.link2, it.file2, ' 2']].forEach(function (x) {
       if (!x[0]) return;
       var ext = fileExt(x[1]);
@@ -446,11 +453,16 @@
         b += '<a class="btn ghost small" href="' + esc(x[0]) + '" target="_blank" rel="noopener">📄 PDF 바로 보기' + x[2] + '</a>';
       } else {
         hasHwp = true;
-        b += '<a class="btn ghost small" href="' + esc(downloadUrl(x[0])) + '" rel="noopener">⬇ 한글 파일 받기' + x[2] + ' (.' + (ext || 'hwpx') + ')</a>';
+        // 파일 이름에 '사진 제외'가 들어 있으면 용량 문제로 사진을 뺀 검토본
+        var np = /사진\s*제외/.test(x[1] || '');
+        if (np) noPhoto = true;
+        b += '<a class="btn ghost small" href="' + esc(downloadUrl(x[0])) + '" rel="noopener">⬇ 한글 파일 받기' + x[2] + (np ? ' (사진 제외본)' : ' (.' + (ext || 'hwpx') + ')') + '</a>';
       }
     });
     if (!b) return '';
-    var note = hasHwp ? '<p class="file-note">PC의 한글 프로그램에서 열어 수정해 주세요. ' +
+    var note = hasHwp ? '<p class="file-note">' +
+      (noPhoto ? '원본 파일이 커서 <b>사진을 뺀 검토본</b>을 올렸습니다. 사진은 가지고 계신 원본을 그대로 쓰시고, 최종 원고와 함께 사진 원본 파일을 보내 주세요. ' : '') +
+      'PC의 한글 프로그램에서 열어 수정해 주세요. ' +
       ((it.memos || []).some(function (m) { return /^(메모|빨간)/.test(m.kind); }) ? '휴대폰에서는 위 <b>‘검토 의견 보기’</b>로 의견을 확인하실 수 있습니다. ' : '') +
       '용량이 큰 파일은 ‘바이러스 검사를 할 수 없음’ 확인 화면이 나올 수 있으니 <b>‘무시하고 다운로드’</b>를 눌러 주세요.</p>' : '';
     return '<div class="btn-row">' + b + '</div>' + note;
@@ -476,7 +488,7 @@
         }
         return '<div class="item"><div class="item-head"><div>' +
           '<div class="item-title">' + esc(it.id) + ' ' + esc(it.org) + '</div>' +
-          '<div class="meta">' + esc(it.author ? it.author + ' 장학사' : '') + '</div></div></div>' +
+          '<div class="meta">' + esc(withTitle(it.author)) + '</div></div></div>' +
           '<div style="margin-top:6px">' + tags(it) + '</div>' +
           memoBlock(it) + fileButtons(it) +
           '<div class="btn-row"><button class="btn primary small" type="button" onclick="toggleMail(this)">수정본 제출하기</button></div>' +
